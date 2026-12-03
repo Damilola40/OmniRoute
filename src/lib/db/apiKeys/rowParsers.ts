@@ -9,6 +9,8 @@
  */
 
 import type { AccessSchedule, RateLimitRule } from "./types";
+export { parseModelAccessMode } from "./modelAccessMode";
+export type { ModelAccessMode } from "./modelAccessMode";
 
 /**
  * Helper function to safely parse allowed_models JSON
@@ -168,4 +170,8 @@ export function parseIsBanned(value: unknown): boolean {
 
 export function parseStreamDefaultMode(value: unknown): "legacy" | "json" {
   return value === "json" ? "json" : "legacy";
+}
+
+export function parseCacheDefaultMode(value: unknown): "legacy" | "bypass" {
+  return value === "bypass" ? "bypass" : "legacy";
 }

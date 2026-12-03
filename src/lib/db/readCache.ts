@@ -212,7 +212,10 @@ export async function setCachedLKGP(
 
 /**
  * Invalidate one persisted LKGP pin by its `${comboName}:${modelId}` storage key,
- * or every cached LKGP pin when no key is provided.
+ * or every cached LKGP pin when no key is provided. Used both when a target
+ * fails (`clearLKGP`) and when its provider connection is deleted (#8887,
+ * `deleteLKGPByConnectionIds`), so a stale pin cannot be served from memory
+ * for the rest of the TTL window.
  */
 export function invalidateCachedLKGP(pinKey?: string): void {
   lkgpCache.invalidate(pinKey ? `lkgp:${pinKey}` : undefined);
@@ -267,7 +270,7 @@ export function invalidateModelCatalogCache(): void {
 
 /**
  * Invalidate caches (call after writes to any of: settings, pricing,
- * connections, combos, nodes).
+ * connections, combos, nodes, model capability/context metadata).
  *
  * When scope is `"connections"` and an `id` is provided, only that
  * connection's by-ID cache entry is invalidated (the filter-keyed raw
@@ -294,5 +297,5 @@ export function invalidateDbCache(
   // Settings/connections/combos all feed the unified model catalog builder
   // (blockedProviders + hidePaidModels, provider connections + excludedModels,
   // combo definitions, respectively) — pricing does too, via isFreeModel().
-  modelCatalogCacheVersion++;
+  invalidateModelCatalogCache();
 }
